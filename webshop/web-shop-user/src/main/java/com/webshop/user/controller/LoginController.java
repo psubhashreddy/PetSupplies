@@ -111,8 +111,13 @@ public class LoginController
       User userObj = loginService.validateLogin(userName, password, "1");
       if (userObj != null)
       {
-         HttpSession httpSession = (HttpSession) FacesContext.getCurrentInstance().getExternalContext().getSession(false);
-         httpSession.setAttribute("userLoggedIn", userObj);
+         HttpSession oldSession = (HttpSession) FacesContext.getCurrentInstance().getExternalContext().getSession(false);
+         if (oldSession != null)
+         {
+            oldSession.invalidate();
+         }
+         HttpSession httpSession = (HttpSession) FacesContext.getCurrentInstance().getExternalContext().getSession(true);
+         httpSession.setAttribute(Constants.LOGGED_IN_USER, userObj);
          return navigationController.redirectToHome();
       }
       else

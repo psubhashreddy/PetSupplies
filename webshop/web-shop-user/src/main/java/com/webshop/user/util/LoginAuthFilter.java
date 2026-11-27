@@ -15,6 +15,7 @@ import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import com.webshop.core.entity.User;
 import com.webshop.core.utils.Constants;
@@ -50,25 +51,34 @@ public class LoginAuthFilter implements Filter
     */
    public final void doFilter(final ServletRequest request, final ServletResponse response, final FilterChain filterChain) throws IOException, ServletException
    {
+      HttpServletRequest httpRequest = (HttpServletRequest) request;
+      HttpServletResponse httpResponse = (HttpServletResponse) response;
+
+      httpResponse.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+      httpResponse.setHeader("Pragma", "no-cache");
+      httpResponse.setDateHeader("Expires", 0);
+      httpResponse.setHeader("X-Content-Type-Options", "nosniff");
+      httpResponse.setHeader("X-Frame-Options", "DENY");
+      httpResponse.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+      httpResponse.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:");
 
       logger.info(" *** In LoginAuthFilter ***");
-      User user = (User) ((HttpServletRequest) request).getSession().getAttribute(Constants.LOGGED_IN_USER);
+      User user = null;
+      HttpSession session = httpRequest.getSession(false);
+      if (session != null)
+      {
+         user = (User) session.getAttribute(Constants.LOGGED_IN_USER);
+      }
 
       if (user == null)
       {
          logger.info(" *** No User logged in ***");
-         String contextPath = ((HttpServletRequest) request).getContextPath();
-         ((HttpServletResponse) response).sendRedirect(contextPath + "/login.xhtml");
+         String contextPath = httpRequest.getContextPath();
+         httpResponse.sendRedirect(contextPath + "/login.xhtml");
       }
       else
       {
          logger.info(" *** User logged in ***");
-         HttpServletResponse httpsResponse = (HttpServletResponse) response;
-
-         httpsResponse.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-         httpsResponse.setHeader("Pragma", "no-cache");
-         httpsResponse.setDateHeader("Expires", 0);
-
          filterChain.doFilter(request, response);
       }
 
